@@ -1,0 +1,16 @@
+services:
+  radio-tidal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: radio-tidal
+    environment:
+      DATA_DIR: /data
+      CONFIG_FILE: /data/config.ini
+      MA_URL: ${MA_URL}
+      MA_TOKEN: ${MA_TOKEN}
+      MA_PROVIDER: ${MA_PROVIDER:-tidal}
+      TZ: Europe/Berlin
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

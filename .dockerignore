@@ -1,0 +1,10 @@
+__pycache__/
+tests/
+fixture_bayern3_hour.html
+*.pyc
+*.pyo
+*.sqlite3
+playlog.json
+data/
+.env
+.git/

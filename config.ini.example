@@ -1,0 +1,69 @@
+[player:wiim_wohnzimmer]
+name = WiiM Wohnzimmer
+queue_id = wiim_uuid:YOUR_PLAYER_ID
+enabled = true
+
+[player:wiim_kitchen]
+name = WiiM Kitchen
+queue_id = wiim_uuid:YOUR_SECOND_PLAYER_ID
+enabled = false
+
+[queue]
+minimum = 5
+target = 10
+cooldown_hours = 168
+check_interval_seconds = 60
+
+[station:bayern1]
+name = Bayern 1
+url = https://www.bayern1.radio/playlist
+adapter = br_playlist
+enabled = true
+priority = 1
+
+[station:bayern3]
+name = Bayern 3
+url = https://www.bayern3.radio/playlist
+adapter = br_playlist
+enabled = true
+priority = 1
+
+[station:energy_muenchen]
+name = ENERGY München
+url = https://api.nrjnet.de/webradio/playlist/nrj-energy-de/muenchen
+adapter = energy_playlist
+enabled = false
+priority = 2
+
+[station:bigfm]
+name = bigFM
+url = https://www.phonostar.de/radio/bigfm/titel
+adapter = phonostar_playlist
+enabled = false
+priority = 2
+
+[radio]
+max_history_hours = 24
+inferred_duration_min_seconds = 90
+inferred_duration_max_seconds = 480
+http_timeout_seconds = 15
+
+[matching]
+tidal_search_limit = 15
+threshold = 0.88
+ambiguity_gap = 0.04
+title_weight = 0.62
+artist_weight = 0.38
+semantic_weight = 0.88
+duration_weight = 0.12
+alternate_version_penalty = 0.12
+duration_full_score_seconds = 45
+duration_zero_score_seconds = 180
+
+[refill]
+source_target_multiplier = 3
+missing_target_multiplier = 4
+source_expansion_factor = 2
+
+[music_assistant]
+http_timeout_seconds = 10
