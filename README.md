@@ -4,9 +4,9 @@
 **Status:** Final · 2026-12-20  
 **Maintainer:** [@cpi42](https://github.com/cpi42) · [Release notes](CHANGELOG.md)
 
-**Radio without the noise.** Radio → TIDAL turns your favorite radio stations into continuously updated TIDAL playback queues via Music Assistant.
+**Radio without the noise.** Radio → TIDAL keeps your **Music Assistant** queue filled with songs recently played by your favorite radio stations.
 
-This self-hosted Python application reads station playlists, finds matching tracks on TIDAL and adds them to your selected player. You hear the songs without the radio ads, news or commentary. You can combine stations, block artists and set how long to wait before repeating a song.
+This self-hosted Python application reads station playlists, searches TIDAL through the Music Assistant API and adds matching tracks to the queue for your chosen player or group. **Music Assistant handles TIDAL access, streaming and playback.** You can combine stations, block artists and set how long to wait before repeating a song.
 
 [MIT license](LICENSE) · Copyright © 2026 cpi42. The license covers this software. Check the terms of the streaming services and playlist sources you use.
 
@@ -64,7 +64,7 @@ Candidate scoring + ambiguity check
 Music Assistant player queue
         │
         ▼
-WiiM / other MA player
+Selected player or group in Music Assistant
 ```
 
 The application does **not** extract audio from radio streams. Radio stations are used only as a source for artist/title history. Playback comes from TIDAL through Music Assistant.
@@ -105,14 +105,23 @@ New radio sources should normally be implemented as another `RadioAdapter` inste
 
 ## Requirements
 
-- A host capable of running Docker / Docker Compose. The current production test environment is a Synology NAS using Container Manager.
+- A host that supports Docker and Docker Compose for the container setup.
 - A running **Music Assistant** server reachable from the container.
 - TIDAL configured as a Music Assistant music provider.
-- At least one playback device available in Music Assistant (for example a WiiM player).
+- A player or group with a playback queue in Music Assistant.
 - A Music Assistant API token.
 - Network access from the container to Music Assistant and the configured radio playlist sources.
 
 The Python application itself uses the standard-library HTTP client; no separate `requirements.txt` is currently required.
+
+### Tested setup
+
+| Role | Tested with |
+| --- | --- |
+| Host for Radio → TIDAL | Synology DS920+ running Container Manager |
+| Playback device in Music Assistant | WiiM Pro |
+
+Both are examples. You can run Radio → TIDAL on another compatible host and use any player or group whose queue Music Assistant can manage. The application communicates with the Music Assistant API, so it needs no device-specific integration.
 
 ## Installation with Docker Compose
 
@@ -155,7 +164,7 @@ radio-tidal/
 
 `data/` is persistent and is mounted into the container as `/data`.
 
-**Important for the current Synology/SMB deployment:** `config.ini` should live inside `data/`. Runtime edits made over the SMB share have been verified to become visible to the running container through this mount. This also allows player and station changes to be picked up without recreating the container.
+Keep `config.ini` inside the mounted `data/` directory. The runner reloads it each cycle, so changes to the target player or station priorities take effect once the updated file is visible inside the container.
 
 ### 2. Create `.env`
 
@@ -201,14 +210,14 @@ If local timestamps are important for diagnostics, configure the desired contain
 A representative configuration is:
 
 ```ini
-[player:wiim_wohnzimmer]
-name = WiiM Wohnzimmer
-queue_id = wiim_uuid:YOUR_PLAYER_ID
+[player:living_room]
+name = Living Room
+queue_id = YOUR_PLAYER_ID
 enabled = true
 
-[player:wiim_kitchen]
-name = WiiM Kitchen
-queue_id = wiim_uuid:YOUR_SECOND_PLAYER_ID
+[player:kitchen]
+name = Kitchen
+queue_id = YOUR_SECOND_PLAYER_ID
 enabled = false
 
 [queue]
@@ -511,7 +520,7 @@ The rest of the pipeline should not need source-specific changes.
 - Never commit `.env`, `MA_TOKEN` or other credentials.
 - `config.ini` contains non-secret runtime settings such as player IDs and station configuration.
 - Avoid logging authorization tokens.
-- Restrict access to the NAS/Docker host and persistent data according to the environment in which the service runs.
+- Restrict access to the host and persistent data according to the environment in which the service runs.
 
 ## Documentation policy
 
